@@ -24,7 +24,47 @@
 .evidence-present .label{font-size:9px;letter-spacing:.15em;color:var(--cyan);margin-bottom:7px}
 .evidence-present button{font-size:9px;padding:7px 9px;margin:3px 4px 3px 0;background:#203342;border:1px solid #476176}
 .trust-row{display:flex;align-items:center;gap:8px;font-size:9px;color:var(--muted);margin-top:9px}
-.trust-meter{height:5px;background:#314452;flex:1}.trust-meter i{display:block;height:100%;width:50%;background:var(--cyan);transition:width .25s}</style></head><body>
+.trust-meter{height:5px;background:#314452;flex:1}.trust-meter i{display:block;height:100%;width:50%;background:var(--cyan);transition:width .25s}
+/* BUILD 0.7 — INVESTIGATION UI + CONTEXTUAL NPC ENGINE */
+:root{--gold:#e9c27b;--cyan:#7ed4df;--panel:#142331;--line:#3a5365}
+body{background:radial-gradient(ellipse at 50% -15%,#29475b 0,#101923 48%,#080e14 100%);letter-spacing:.01em}
+.topbar{backdrop-filter:blur(14px);box-shadow:0 8px 25px #0004;border-bottom-color:#42596a}
+.panel{border-radius:5px;background:linear-gradient(145deg,#1b3040eF,#101b26f5);box-shadow:0 14px 32px #0004,inset 0 1px #ffffff0c}
+.btn,.tab,.suspect,.choice,.case-card{transition:transform .16s,border-color .16s,background .16s,filter .16s}
+.btn:hover,.tab:hover,.suspect:hover,.choice:hover,.case-card:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.primary{box-shadow:0 4px 0 #9e7842}
+.hero .wrap{position:relative}
+.hero .wrap:before{content:"CASE MANAGEMENT SYSTEM / NORTHSTAR";display:block;color:#7d98a8;font-size:9px;letter-spacing:.25em;margin-bottom:25px}
+.hero h1{text-shadow:5px 5px 0 #0007}
+.stamp{background:#e7bd7210;box-shadow:4px 4px 0 #0004}
+.case-card{border-radius:4px;position:relative;overflow:hidden}
+.case-card:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,var(--gold),transparent)}
+.scene{border-radius:4px;box-shadow:0 16px 35px #0007,inset 0 0 80px #02070d}
+.hot{border-radius:2px;animation:hotPulse 2s infinite}
+.hot.done{animation:none}
+@keyframes hotPulse{50%{box-shadow:0 0 5px #e7bd7266}}
+.interview-room{border-radius:5px;box-shadow:inset 0 0 0 5px #101b24,0 15px 40px #0006}
+.dialogue{border-radius:3px;background:linear-gradient(145deg,#1c3040,#111d28);min-height:126px}
+.npc-console{border:1px solid #3a5365;background:linear-gradient(145deg,#101e29,#172b39);padding:12px;border-radius:4px}
+.npc-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px}
+.npc-name{font-size:10px;letter-spacing:.13em;color:var(--gold)}
+.npc-state{font-size:8px;color:var(--cyan);border:1px solid #426477;padding:4px 6px}
+.npc-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.npc-metric{font-size:8px;color:var(--muted)}
+.npc-track{height:5px;background:#304453;margin-top:5px}
+.npc-track i{display:block;height:100%;background:var(--cyan);transition:width .3s}
+.npc-memory{font-size:9px;line-height:1.6;color:#b8c9d2;border-top:1px solid #304453;padding-top:8px;margin-top:9px}
+.npc-memory b{color:var(--gold)}
+.dialogue-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dialogue-actions button{background:#1b3040;border:1px solid #3a5365;padding:9px 5px;font-size:8px;color:#cbd8df}
+.dialogue-actions button:active{background:#344d5e}
+#questions{display:grid;grid-template-columns:1fr;gap:4px}
+#questions .choice{margin:0}
+#presentButtons button{border-radius:2px;transition:.15s}
+#presentButtons button:hover{border-color:var(--gold);color:var(--gold)}
+.trust-meter i{transition:width .3s,background .3s}
+@media(max-width:760px){.npc-metrics{grid-template-columns:1fr 1fr}.dialogue-actions button{min-height:42px}}
+</style></head><body>
 <section id="home" class="screen hero active"><div class="wrap"><div class="row"><div class="kicker">NORTHSTAR CASEWORK / INTERACTIVE FILES</div><button class="btn lang" id="langBtn">BAHASA: ID</button></div><h1>CASE<br><span>ZERO.</span></h1><div class="stamp">EPISODIC DETECTIVE EXPERIENCE · BUILD 0.5</div><p class="intro" id="intro">Pilih sebuah perkara. Periksa lokasi, temukan petunjuk, lalu pindah ke ruang interogasi untuk berhadapan langsung dengan saksi dan orang yang dicurigai. Setiap jawaban bisa mengubah arah penyelidikan.</p><div class="row"><button class="btn primary" id="openCases">BUKA ARSIP KASUS ↗</button><button class="btn" id="howBtn">CARA BERMAIN</button></div><div class="foot"><span>CASE-BASED INVESTIGATION</span><span>PIXEL ART / ENHANCED EDITION</span></div></div></section>
 <section id="cases" class="screen"><div class="wrap"><div class="kicker">NORTHSTAR / ARCHIVE</div><h2 id="caseHeading">Arsip kasus</h2><p class="muted" id="caseSub">Pilih perkara untuk memulai penyelidikan.</p><div class="case-list"><button class="case-card" id="case1"><span class="kicker">CASE 001-A · AVAILABLE</span><strong>The Last Call</strong><p id="caseDesc">Panggilan darurat terputus. Empat petunjuk menunggu untuk ditemukan.</p></button><div class="case-card locked"><span class="kicker">CASE 002 · LOCKED</span><strong>Silent Witness</strong><p>Arsip kasus berikutnya — segera hadir.</p></div><div class="case-card locked"><span class="kicker">CASE 003 · LOCKED</span><strong>Paper Trail</strong><p>Arsip kasus berikutnya — segera hadir.</p></div></div><button class="btn" id="backHome">← MAIN MENU</button></div></section>
 <section id="game" class="screen" style="flex-direction:column"><header class="topbar"><b>CASE ZERO / FIELD INVESTIGATION</b><span class="spacer"></span><span id="caseLabel">CASE 001-A</span><button class="btn" id="exitCase">ARSIP</button></header><main class="layout"><div><div class="panel"><div class="scene-title"><span id="locationLabel">LOKASI 01 / RUANG KERJA</span><span id="sceneCount">BUKTI 0/4</span></div><div class="scene"><div class="officewall"></div><div class="floor"></div><div class="book"></div><div class="photo"></div><div class="desk"></div><div class="lamp"></div><div class="paper">CASE NOTES</div><div class="phone"></div><button class="hot h-file" data-clue="file" data-name="BERKAS">▤</button><button class="hot h-phone" data-clue="phone" data-name="TELEPON">⌁</button><button class="hot h-photo" data-clue="photo" data-name="FOTO">▣</button><button class="hot h-book" data-clue="register" data-name="BUKU LOG">▥</button></div><div class="foot"><span id="sceneHint">PILIH OBJEK BERTANDA UNTUK MEMERIKSA</span><span>SCENE 01 / 02</span></div></div><div class="panel" style="margin-top:12px"><h3 id="summaryHead">RINGKASAN KASUS</h3><p class="muted" id="summaryText">Panggilan darurat malam hari terputus sebelum identitas penelepon diketahui. Laporan awal menyebut Apartemen Aruna.</p></div></div><aside class="side"><div class="panel"><h3 id="statusHead">STATUS PENYELIDIKAN</h3><p class="muted" id="statusText">Periksa empat objek di lokasi.</p><div class="bar"><i id="progressBar"></i></div><p class="muted" id="progressText">0 DARI 4 BUKTI</p></div><div class="panel"><h3 id="toolsHead">PERALATAN KASUS</h3><div class="tabs"><button class="tab active" data-tab="evidence" id="tabEvidence">BUKTI</button><button class="tab" data-tab="people" id="tabPeople">ORANG</button><button class="tab" data-tab="deduction" id="tabDeduction">DEDUKSI</button></div><div class="content" id="tabContent"></div><button class="btn primary" id="goInterview" style="width:100%;margin-top:12px" disabled>MASUK RUANG INTEROGASI →</button></div></aside></main></section>
@@ -45,4 +85,85 @@ function renderPresentEvidence(){let id=lang==='id';$('presentLabel').textConten
 function presentEvidence(key){let id=lang==='id';let replies={guard:{file:id?'“Alamat itu memang ditulis manual. Saya tidak tahu siapa yang memberikannya.”':'“That address was entered manually. I do not know who provided it.”',phone:id?'“Saya tidak bilang penelepon ada di lantai tujuh. Saya cuma dengar suara.”':'“I never said the caller was on floor seven. I only heard a voice.”',photo:id?'“Saya pernah lihat catatan itu. Tapi bukan saya yang menempelkannya.”':'“I have seen that note, but I did not put it there.”',register:id?'“Saya sudah lapor soal kunci itu. Seharusnya ada salinan laporan.”':'“I reported that lock. There should be a copy of the report.”'},mira:{file:id?'“Alamat itu berasal dari laporan penghuni. Saya tidak mengubahnya.”':'“That address came from a tenant report. I did not change it.”',phone:id?'“Lantai tujuh kosong. Kalau ada suara, mungkin dari lorong sebelah.”':'“The seventh floor was empty. Perhaps the voice came from the next corridor.”',photo:id?'“Catatan itu bukan tulisan saya. Staf pemeliharaan punya akses ke pintu itu.”':'“That is not my handwriting. Maintenance staff had access to that door.”',register:id?'“Saya tahu kuncinya rusak. Saya menunda perbaikan karena menunggu suku cadang.”':'“I knew the lock was broken. I postponed the repair while waiting for a replacement part.”'}};$('dialogue').textContent=replies[activePerson][key];interviewed.add(activePerson);let score=key==='phone'&&activePerson==='guard'?82:key==='register'&&activePerson==='mira'?28:61;$('trustMeter').style.width=score+'%';$('trustValue').textContent=score+'%';$('interviewNote').textContent=id?'Bukti diperlihatkan. Perhatikan perubahan jawaban dan sikap orang ini.':'Evidence presented. Watch how their answer and attitude change.';renderTab()}
 function ask(q){let g=activePerson==='guard',id=lang==='id';let map={guard:{time:id?'“Sekitar pukul 01:40. Saya sedang memeriksa kamera lorong.”':'“Around 1:40 AM. I was checking the hallway cameras.”',door:id?'“Pintu layanan memang bermasalah. Saya sudah melaporkannya sebelum malam itu.”':'“The service door was faulty. I reported it before that night.”',floor:id?'“Saya tidak pernah memastikan lantai tujuh. Saya hanya dengar suara dari arah lorong.”':'“I never confirmed the seventh floor. I only heard a voice from the hallway.”'},mira:{time:id?'“Saya pulang sebelum tengah malam. Catatan akses seharusnya menunjukkan siapa yang masuk setelah itu.”':'“I left before midnight. The access log should show who entered after that.”',door:id?'“Kunci pintu layanan belum sempat diperbaiki. Hanya staf yang tahu kondisinya.”':'“The service door lock had not been repaired. Only staff knew about it.”',floor:id?'“Lantai tujuh sedang kosong. Tidak ada alasan bagi siapa pun untuk berada di sana.”':'“The seventh floor was vacant. There was no reason for anyone to be there.”'}};$('dialogue').textContent=map[activePerson][q];interviewed.add(activePerson);$('interviewNote').textContent=id?'Jawaban dicatat. Cocokkan dengan bukti sebelum mengambil kesimpulan.':'Answer recorded. Compare it with the evidence before drawing a conclusion.';renderTab()}
 $('langBtn').onclick=()=>{lang=lang==='id'?'en':'id';setLanguage()};$('openCases').onclick=()=>show('cases');$('backHome').onclick=()=>show('home');$('case1').onclick=()=>show('game');$('exitCase').onclick=()=>show('cases');$('howBtn').onclick=()=>modal('HOW TO PLAY',lang==='id'?'Cara bermain':'How to play',words[lang].howText);$('modalClose').onclick=()=>$('modal').classList.remove('open');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('open')};document.querySelectorAll('[data-clue]').forEach(b=>b.onclick=()=>collect(b.dataset.clue));document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;renderTab()});$('goInterview').onclick=()=>show('interview');$('backScene').onclick=()=>show('game');document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{activePerson=b.dataset.person;renderPerson()});renderPresentEvidence();document.querySelectorAll('[data-question]').forEach(b=>b.onclick=()=>ask(b.dataset.question));$('finishInterview').onclick=()=>{activeTab='deduction';show('game');renderTab();modal('INTERVIEW LOG',lang==='id'?'Wawancara tersimpan':'Interviews saved',lang==='id'?'Keterangan saksi dan pengelola sudah masuk ke berkas. Gunakan bukti dan jawaban mereka untuk menyusun deduksi.':'The witness and manager statements have been added to the file. Use the evidence and their answers to build your deduction.')};setLanguage();
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const npc={
+ guard:{name:'PAK RUDI',trust:48,suspicion:24,asked:{},shown:[],memory:[],mood:'WASPADA'},
+ mira:{name:'MIRA',trust:38,suspicion:42,asked:{},shown:[],memory:[],mood:'DEFENSIF'}
+};
+let active='guard';
+const evidenceFacts={
+ file:'Alamat darurat dimasukkan manual oleh seseorang.',
+ phone:'Rekaman menyebut “bukan lantai tujuh”.',
+ photo:'Ada catatan untuk memakai pintu layanan setelah tengah malam.',
+ register:'Kunci pintu layanan rusak dan perbaikannya ditunda.'
+};
+const el=document.createElement('div');
+el.className='npc-console';el.id='npcConsole';
+el.innerHTML='<div class="npc-head"><span class="npc-name">BEHAVIOR ANALYSIS / NPC CORE</span><span class="npc-state" id="npcMood">WASPADA</span></div><div class="npc-metrics"><div class="npc-metric">KEPERCAYAAN <div class="npc-track"><i id="npcTrust"></i></div></div><div class="npc-metric">KECURIGAAN <div class="npc-track"><i id="npcSuspicion"></i></div></div></div><div class="npc-memory" id="npcMemory"><b>CATATAN KARAKTER:</b> Belum ada interaksi yang tercatat.</div>';
+$('questions').before(el);
+const actions=document.createElement('div');actions.className='dialogue-actions';actions.id='dialogueActions';
+actions.innerHTML='<button data-tone="calm">BICARA TENANG</button><button data-tone="pressure">TEKAN DENGAN LOGIKA</button><button data-tone="bluff">UJI KETERANGAN</button>';
+$('questions').before(actions);
+function say(t,note){$('dialogue').textContent='“'+t+'”';$('interviewNote').textContent=note}
+function mood(n){n.mood=n.suspicion>72?'TERTEKAN':n.trust>70?'KOOPERATIF':n.suspicion>48?'DEFENSIF':'WASPADA'}
+function refresh(){
+ const n=npc[active];mood(n);
+ $('npcMood').textContent=n.mood;
+ $('npcTrust').style.width=n.trust+'%';
+ $('npcSuspicion').style.width=n.suspicion+'%';
+ $('npcSuspicion').style.background=n.suspicion>65?'#ce7770':'#e7bd72';
+ $('npcMemory').innerHTML='<b>CATATAN KARAKTER:</b> '+(n.memory.length?n.memory.slice(-2).join(' · '):'Belum ada interaksi yang tercatat.');
+ $('trustMeter').style.width=n.trust+'%';$('trustValue').textContent=n.trust+'%';
+}
+function remember(n,t){n.memory.push(t);if(n.memory.length>5)n.memory.shift()}
+function contextualQuestion(q){
+ const n=npc[active],isGuard=active==='guard',id=lang==='id';
+ const first={
+ time:isGuard?'Saya ingat sekitar pukul 01:40. Saya sedang memeriksa kamera lorong.':'Saya sudah meninggalkan gedung sebelum tengah malam. Log akses bisa memeriksa itu.',
+ door:isGuard?'Pintu layanan memang bermasalah. Saya pernah melaporkannya.':'Staf pemeliharaan punya akses ke pintu layanan. Saya tidak memegang kuncinya.',
+ floor:isGuard?'Saya tidak pernah memastikan lantai tujuh. Saya hanya mendengar suara dari arah lorong.':'Lantai tujuh kosong malam itu. Saya tidak tahu siapa yang berada di sana.'
+ };
+ const follow={
+ time:isGuard?'Kalau alamatnya dimasukkan manual, berarti seseorang sudah tahu lokasi itu sebelum menelepon.':'Waktu saya pulang seharusnya tercatat. Saya tidak bisa mengarang catatan akses.',
+ door:isGuard?'Saya seharusnya mengecek pintu itu lagi. Saya akan bantu cari laporan kerusakannya.':'Saya menunda perbaikan, tetapi bukan berarti saya menggunakan pintu itu.',
+ floor:isGuard?'Rekaman itu memang tidak menyebut lantai tujuh secara pasti.':'Saya terlalu cepat menyimpulkan lantai itu kosong. Saya tidak memeriksa setiap ruangan.'
+ };
+ const repeated=!!n.asked[q];n.asked[q]=(n.asked[q]||0)+1;
+ let reply=repeated?follow[q]:first[q];
+ if(q==='door'&&found.has('register')){reply=isGuard?'Buku perawatan membuktikan laporan kerusakan itu ada. Saya tidak menyangkalnya.':'Catatan itu benar. Saya tahu kuncinya rusak dan menunda perbaikan.';n.suspicion+=7}
+ if(q==='floor'&&found.has('phone')){reply=isGuard?'Setelah mendengar rekaman itu lagi, saya tidak bisa bilang penelepon ada di lantai tujuh.':'Rekaman itu tidak cukup untuk memastikan lantainya. Saya akui itu.';n.trust+=8}
+ if(q==='time'&&found.has('file')){reply=isGuard?'Alamat manual itu bukan hal biasa. Saya tidak tahu siapa yang mengisinya.':'Saya perlu melihat laporan asli untuk tahu siapa yang memasukkan alamat.';n.suspicion+=4}
+ n.trust=Math.max(8,Math.min(96,n.trust+(repeated?2:1)));remember(n,'Topik '+q+' dibahas');say(reply,id?'Respons berubah berdasarkan pertanyaan dan bukti yang sudah ditemukan.':'Response adapts to the questions and clues already discovered.');refresh();
+}
+function present(key){
+ const n=npc[active],isGuard=active==='guard';
+ let reply='';
+ if(key==='file')reply=isGuard?'Alamat itu ditulis manual. Saya tidak tahu siapa yang memberikannya.':'Alamat dari laporan penghuni seharusnya punya nama pelapor. Saya akan periksa arsipnya.';
+ if(key==='phone')reply=isGuard?'Saya tidak pernah bilang penelepon berada di lantai tujuh. Saya hanya mendengar suara.':'Lantai tujuh kosong, tetapi rekaman itu tidak membuktikan siapa pun berada di sana.';
+ if(key==='photo')reply=isGuard?'Saya pernah melihat catatan itu, tetapi bukan saya yang menempelkannya.':'Tulisan itu bukan milik saya. Staf pemeliharaan bisa mengakses pintu tersebut.';
+ if(key==='register')reply=isGuard?'Saya memang melaporkan kunci rusak. Ada salinan laporan di pos.':'Saya tahu kuncinya rusak. Saya menunda perbaikan sambil menunggu suku cadang.';
+ if(n.shown.includes(key)){reply=isGuard?'Kita sudah membahas bukti itu. Saya tidak punya tambahan lain.':'Saya sudah menjawab soal bukti tersebut. Periksa catatan yang ada.';n.suspicion+=3}
+ else{n.shown.push(key);n.trust+=key==='phone'&&isGuard?8:3;n.suspicion+=key==='register'&&!isGuard?9:2;remember(n,'Melihat '+evidenceFacts[key])}
+ n.trust=Math.min(96,n.trust);n.suspicion=Math.min(96,n.suspicion);
+ say(reply,lang==='id'?'NPC mengingat bukti ini. Sikapnya berubah sesuai konteks percakapan.':'NPC remembers this evidence. Their attitude changes with the conversation.');refresh();
+}
+document.querySelectorAll('[data-question]').forEach(b=>b.addEventListener('click',e=>{e.stopImmediatePropagation();contextualQuestion(b.dataset.question)},true));
+$('presentButtons').addEventListener('click',e=>{const b=e.target.closest('[data-present]');if(!b)return;e.stopPropagation();present(b.dataset.present)},true);
+document.querySelectorAll('[data-person]').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.person;refresh()},true));
+actions.addEventListener('click',e=>{
+ const b=e.target.closest('[data-tone]');if(!b)return;
+ const n=npc[active],id=lang==='id';
+ if(b.dataset.tone==='calm'){n.trust=Math.min(96,n.trust+9);n.suspicion=Math.max(5,n.suspicion-6);say(active==='guard'?'Baik, saya akan ceritakan lagi dari awal. Saya tidak ingin ada informasi yang terlewat.':'Saya bisa bekerja sama jika kita membahas fakta satu per satu.',id?'Pendekatan tenang membuat karakter lebih terbuka.':'A calm approach makes the character more cooperative.')}
+ if(b.dataset.tone==='pressure'){n.suspicion=Math.min(96,n.suspicion+12);n.trust=Math.max(5,n.trust-8);say(n.suspicion>65?'Saya sudah menjawab pertanyaan itu. Tunjukkan bukti yang benar-benar menghubungkan saya.':'Saya tidak nyaman dengan tuduhan tanpa dasar. Apa bukti yang kamu punya?',id?'Tekanan meningkatkan ketegangan. Gunakan bukti yang relevan.':'Pressure raises tension. Use relevant evidence.')}
+ if(b.dataset.tone==='bluff'){if(n.shown.length){n.suspicion=Math.min(96,n.suspicion+5);say('Kamu sudah menunjukkan beberapa bukti. Mana yang menurutmu paling bertentangan dengan keterangan saya?',id?'Karakter meminta kamu menunjuk kontradiksi yang spesifik.':'The character asks you to identify a specific contradiction.')}else{n.trust=Math.max(5,n.trust-4);say('Jangan menguji saya tanpa menunjukkan apa yang kamu temukan.',id?'NPC menyadari kamu belum menunjukkan bukti.':'The NPC notices you have not presented any evidence.')}}refresh();
+});
+$('finishInterview').addEventListener('click',()=>{remember(npc[active],'Wawancara ditutup');});
+const oldLang=window.setLanguage;
+const observer=new MutationObserver(()=>{const p=document.querySelector('[data-person].active');if(p){active=p.dataset.person;refresh()}});
+observer.observe($('personLabel'),{childList:true,subtree:true});
+refresh();
+})();
 </script></body></html>
