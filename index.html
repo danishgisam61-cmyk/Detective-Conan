@@ -347,4 +347,110 @@ const footer=document.querySelector('.hero .foot');if(footer){const tag=document
 })();
 </script>
 
+
+<style>
+/* BUILD 1.1 — evidence handling workflow */
+#evidenceLab{position:fixed;inset:0;z-index:80;background:rgba(3,8,13,.9);display:none;align-items:center;justify-content:center;padding:14px}
+#evidenceLab.open{display:flex}
+.lab-card{width:min(620px,100%);max-height:92vh;overflow:auto;background:#111f2b;border:2px solid #9c8055;box-shadow:10px 10px 0 #05090d;padding:18px;color:#dce5e9}
+.lab-top{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #3b5060;padding-bottom:12px}
+.lab-kicker{color:#7ed4df;font:10px ui-monospace,monospace;letter-spacing:.15em}
+.lab-title{font:700 21px Georgia,serif;color:#f0d6a4;margin:12px 0 6px}
+.lab-desc{font-size:12px;line-height:1.8;color:#b9c9d2}
+.lab-object{margin:14px 0;padding:16px;background:linear-gradient(135deg,#1d3342,#14232e);border:1px solid #40596a;min-height:86px;display:flex;align-items:center;gap:14px}
+.lab-glyph{font-size:32px;color:#e9c27b;width:48px;text-align:center}
+.lab-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}
+.lab-step{padding:9px 7px;border:1px solid #3c5261;background:#172936;color:#9fb1bb;font:9px ui-monospace,monospace;text-align:center}
+.lab-step.active{border-color:#7ed4df;color:#7ed4df;background:#203846}
+.lab-step.done{border-color:#9fbd91;color:#b5d5a4}
+.lab-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lab-actions button{flex:1;min-width:130px;padding:12px 10px;border:1px solid #526a79;background:#203645;color:#e5edf0;font:10px ui-monospace,monospace;cursor:pointer}
+.lab-actions button.primary{background:#e9c27b;color:#17232b;border-color:#f6dda7;font-weight:900}
+.lab-actions button:disabled{opacity:.35;cursor:not-allowed}
+.lab-note{font-size:10px;line-height:1.7;color:#9eb1bc;margin-top:12px;min-height:28px}
+.lab-bag{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:#7ed4df;font:9px ui-monospace,monospace}
+#evidenceBagMini{display:flex;justify-content:space-between;align-items:center;background:#182b38;border:1px solid #3c5261;padding:8px 10px;margin-top:8px;font:9px ui-monospace,monospace;color:#b9c9d2}
+#evidenceBagMini b{color:#e9c27b}
+.hot{cursor:crosshair;transition:filter .15s,transform .15s}
+.hot:hover{filter:brightness(1.6);transform:scale(1.14)}
+.hot:focus-visible{outline:2px solid #7ed4df;outline-offset:3px}
+@media(max-width:520px){.lab-card{padding:13px}.lab-title{font-size:18px}.lab-steps{gap:4px}.lab-step{font-size:8px;padding:8px 3px}}
+</style>
+<div id="evidenceLab" role="dialog" aria-modal="true" aria-labelledby="labTitle">
+ <div class="lab-card">
+  <div class="lab-top"><span class="lab-kicker">FIELD KIT / EVIDENCE PROCESSING</span><button id="labClose" class="journal-close" type="button">✕</button></div>
+  <div class="lab-title" id="labTitle">Pemeriksaan barang bukti</div>
+  <p class="lab-desc" id="labDescription">Amati objek sebelum mengambilnya.</p>
+  <div class="lab-object"><div class="lab-glyph" id="labGlyph">▤</div><div><b id="labObjectName">OBJEK</b><div class="lab-desc" id="labObservation">Belum diperiksa.</div></div></div>
+  <div class="lab-steps"><div class="lab-step active" id="labStep1">01 / AMATI</div><div class="lab-step" id="labStep2">02 / DOKUMENTASI</div><div class="lab-step" id="labStep3">03 / AMBIL</div></div>
+  <div class="lab-actions"><button id="labInspect" type="button">PERIKSA DETAIL</button><button id="labPhoto" type="button" disabled>FOTO BUKTI</button><button id="labCollect" class="primary" type="button" disabled>MASUKKAN KE TAS BUKTI</button></div>
+  <div class="lab-note" id="labNote">Urutan standar: amati → dokumentasikan → ambil dan catat.</div>
+  <div class="lab-bag"><span>FIELD KIT / CASE 001-A</span><span id="labBagCount">TAS BUKTI: 0/4</span></div>
+ </div>
+</div>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const defs={
+  file:{name:'LAPORAN DISPATCHER',glyph:'▤',observation:'Kertas laporan dengan alamat yang ditulis tangan. Periksa tinta dan bagian catatan dispatcher.',detail:'Tulisan alamat tampak berbeda dari cetakan utama. Tidak ada data lokasi otomatis yang menyertai panggilan.',photo:'Foto halaman laporan berhasil disimpan ke arsip digital.'},
+  phone:{name:'REKAMAN TELEPON',glyph:'⌁',observation:'Perangkat perekam menyimpan satu fragmen audio yang terputus.',detail:'Gelombang audio menunjukkan jeda singkat sebelum frasa “bukan lantai tujuh”. Bagian setelahnya tidak utuh.',photo:'Spektrum audio dan metadata rekaman berhasil didokumentasikan.'},
+  photo:{name:'FOTO PINTU LAYANAN',glyph:'▣',observation:'Foto memperlihatkan akses pintu layanan dan catatan kecil di bagian belakang.',detail:'Catatan di belakang foto menyebut penggunaan pintu layanan setelah tengah malam. Tanggal catatan dua hari sebelum panggilan.',photo:'Kedua sisi foto berhasil didokumentasikan.'},
+  register:{name:'BUKU PERAWATAN',glyph:'▥',observation:'Buku log berisi laporan perbaikan fasilitas gedung.',detail:'Entri terbaru menyatakan kunci pintu layanan rusak dan perbaikannya ditunda.',photo:'Entri buku perawatan berhasil difoto untuk arsip.'}
+ };
+ let current=null,step=0,processed=new Set();
+ const lab=$('evidenceLab');
+ const buttons=[...document.querySelectorAll('[data-clue]')];
+ function paint(){
+  ['labStep1','labStep2','labStep3'].forEach((id,i)=>{$(id).classList.toggle('active',step===i);$(id).classList.toggle('done',step>i)});
+  $('labPhoto').disabled=step<1||step>1;
+  $('labCollect').disabled=step<2;
+  $('labBagCount').textContent='TAS BUKTI: '+(typeof found!=='undefined'?found.size:processed.size)+'/4';
+ }
+ function open(id){
+  if(!defs[id])return;
+  current=id;step=0;
+  const d=defs[id];$('labTitle').textContent='Pemeriksaan barang bukti';$('labDescription').textContent='Jangan langsung mengambil objek. Periksa kondisi, dokumentasikan, lalu masukkan ke tas bukti.';
+  $('labObjectName').textContent=d.name;$('labGlyph').textContent=d.glyph;$('labObservation').textContent=d.observation;
+  $('labNote').textContent='Tahap 1: lakukan pemeriksaan detail untuk membuka dokumentasi.';
+  $('labInspect').disabled=false;$('labPhoto').disabled=true;$('labCollect').disabled=true;
+  lab.classList.add('open');paint();
+ }
+ buttons.forEach(b=>{b.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();open(b.dataset.clue)}});
+ $('labInspect').onclick=()=>{
+  if(!current)return;step=1;$('labObservation').textContent=defs[current].detail;
+  $('labNote').textContent='Pemeriksaan selesai. Catat kondisi objek dengan foto sebelum mengambilnya.';
+  $('labInspect').disabled=true;paint();
+ };
+ $('labPhoto').onclick=()=>{
+  if(!current||step!==1)return;step=2;
+  $('labNote').textContent=defs[current].photo+' Sekarang bukti dapat dimasukkan ke tas.';
+  paint();
+ };
+ $('labCollect').onclick=()=>{
+  if(!current||step<2)return;
+  const id=current;
+  if(typeof found!=='undefined'&&!found.has(id))collect(id);
+  processed.add(id);
+  $('labNote').textContent='Bukti diamankan dan ditambahkan ke berkas kasus. Kamu bisa memeriksa objek lain.';
+  $('labBagCount').textContent='TAS BUKTI: '+(typeof found!=='undefined'?found.size:processed.size)+'/4';
+  const b=document.querySelector('[data-clue="'+id+'"]');if(b){b.classList.add('done');b.setAttribute('aria-label',defs[id].name+' — sudah diamankan')}
+  current=null;step=0;
+  $('labInspect').disabled=true;$('labPhoto').disabled=true;$('labCollect').disabled=true;
+  $('labObjectName').textContent='BUKTI TERSIMPAN';$('labObservation').textContent='Objek sudah masuk ke tas bukti.';
+  paint();
+ };
+ function close(){lab.classList.remove('open');current=null}
+ $('labClose').onclick=close;
+ lab.addEventListener('click',e=>{if(e.target===lab)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lab.classList.contains('open'))close()});
+ const oldRender=window.renderTab;
+ // Refresh the bag counter whenever the player returns to the evidence panel.
+ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTimeout(paint,0)));
+ const side=document.querySelector('.side .panel:nth-child(2)');
+ if(side){const mini=document.createElement('div');mini.id='evidenceBagMini';mini.innerHTML='<span>FIELD KIT / TAS BUKTI</span><b id="evidenceBagLabel">0 / 4</b>';side.appendChild(mini)}
+ const observer=new MutationObserver(()=>{const n=typeof found!=='undefined'?found.size:processed.size;const label=$('evidenceBagLabel');if(label)label.textContent=n+' / 4';$('labBagCount').textContent='TAS BUKTI: '+n+'/4'});
+ if($('tabContent'))observer.observe($('tabContent'),{childList:true,subtree:true});
+})();
+</script>
+
 </body></html>
