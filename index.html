@@ -282,4 +282,69 @@ if(interviewSub)interviewSub.textContent=(document.documentElement.lang==='id'?'
 const stamp=document.querySelector('.stamp');if(stamp)stamp.textContent='EPISODIC DETECTIVE EXPERIENCE · BUILD 0.9';
 const footer=document.querySelector('.hero .foot');if(footer){const tag=document.createElement('span');tag.textContent='5 INTERVIEW PROFILES';footer.appendChild(tag)}
 })();
-</script></body></html>
+</script>
+<style>
+/* BUILD 1.0 — CASE JOURNAL + INVESTIGATION TIMELINE */
+#caseJournalToggle{position:fixed;right:16px;bottom:16px;z-index:30;background:#e9c27b;color:#111c25;border:2px solid #f6dda7;padding:12px 15px;font:900 10px ui-monospace,monospace;letter-spacing:.12em;box-shadow:4px 4px 0 #050b11;cursor:pointer}
+#caseJournal{position:fixed;z-index:29;right:16px;bottom:68px;width:min(390px,calc(100vw - 24px));max-height:min(68vh,560px);overflow:auto;background:#101d28;border:2px solid #8e744d;box-shadow:8px 8px 0 #050b11;padding:14px;display:none}
+#caseJournal.open{display:block}
+.journal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #405566;padding-bottom:10px;margin-bottom:10px}
+.journal-head strong{color:#e9c27b;font-size:11px;letter-spacing:.12em}
+.journal-close{background:#243746;border:1px solid #52697a;padding:5px 9px;color:#e8edf0}
+.journal-objective{background:#1b3040;border-left:3px solid #7ed4df;padding:9px;margin:9px 0;color:#c7d6de;font-size:9px;line-height:1.7}
+.journal-list{display:flex;flex-direction:column;gap:7px}
+.journal-entry{border:1px solid #344b5d;background:#172633;padding:9px;font-size:9px;line-height:1.65;color:#c6d3da}
+.journal-entry time{display:block;color:#7ed4df;font-size:8px;letter-spacing:.1em;margin-bottom:3px}
+.journal-entry b{color:#e9c27b}
+.journal-empty{color:#91a6b4;font-size:9px;line-height:1.8;padding:12px 2px}
+.journal-count{color:#13202a;background:#7ed4df;padding:2px 5px;font-size:8px;margin-left:5px}
+.case-stamp-v10{display:inline-block;color:#7ed4df;border:1px solid #466575;padding:4px 7px;font-size:8px;letter-spacing:.13em;margin-top:10px}
+@media(max-width:520px){#caseJournalToggle{right:10px;bottom:10px;padding:11px 12px}#caseJournal{right:8px;bottom:62px;width:calc(100vw - 16px);max-height:62vh}}
+</style>
+<button id="caseJournalToggle" type="button">JURNAL KASUS <span class="journal-count" id="journalCount">0</span></button>
+<aside id="caseJournal" aria-label="Jurnal kasus">
+ <div class="journal-head"><strong>CASE LOG / 001-A</strong><button class="journal-close" id="journalClose" type="button">TUTUP ✕</button></div>
+ <div class="journal-objective" id="journalObjective">OBJEKTIF: Kumpulkan bukti, periksa konsistensi keterangan, dan jangan membuat kesimpulan tanpa dukungan fakta.</div>
+ <div class="journal-list" id="journalEntries"><p class="journal-empty">Belum ada aktivitas. Temuan dan percakapan penting akan dicatat otomatis di sini.</p></div>
+</aside>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const journal=$('caseJournal'), list=$('journalEntries'), count=$('journalCount');
+ if(!journal||!list||!count)return;
+ let entries=[],lastLine='';
+ const stamp=()=>new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+ function add(type,detail){
+  const line=String(detail||'').trim();
+  if(!line||line===lastLine)return;
+  lastLine=line;
+  entries.unshift({type,detail:line,time:stamp()});
+  if(entries.length>40)entries.pop();
+  count.textContent=entries.length;
+  list.innerHTML=entries.map(x=>'<article class="journal-entry"><time>'+x.time+' / '+x.type+'</time>'+x.detail.replace(/[<>]/g,'')+'</article>').join('');
+ }
+ $('caseJournalToggle').addEventListener('click',()=>journal.classList.toggle('open'));
+ $('journalClose').addEventListener('click',()=>journal.classList.remove('open'));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')journal.classList.remove('open')});
+ document.querySelectorAll('[data-clue]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{
+  const key=b.dataset.clue, title=({file:'Laporan alamat darurat',phone:'Rekaman telepon',photo:'Foto pintu layanan',register:'Buku perawatan'})[key]||key;
+  add('BUKTI DITEMUKAN','<b>'+title+'</b> — '+(b.classList.contains('done')?'ditambahkan ke berkas kasus.':'objek diperiksa.'));
+ },0)));
+ document.querySelectorAll('[data-person]').forEach(b=>b.addEventListener('click',()=>add('KARAKTER DIPILIH','Penyelidikan beralih ke <b>'+b.textContent.replace(/\s+/g,' ').trim()+'</b>.')));
+ document.querySelectorAll('[data-question]').forEach(b=>b.addEventListener('click',()=>add('PERTANYAAN','Kamu menanyakan topik <b>'+b.textContent.trim()+'</b>.')));
+ $('presentButtons')?.addEventListener('click',e=>{
+  const b=e.target.closest('[data-present]');if(!b)return;
+  add('BUKTI DIPERLIHATKAN','Bukti <b>'+b.textContent.trim()+'</b> diperlihatkan saat wawancara.');
+ });
+ const dialogue=$('dialogue');
+ if(dialogue)new MutationObserver(()=>{
+  const t=dialogue.textContent.trim();
+  if(t&&t!==lastLine)add('RESPONS NPC',t);
+ }).observe(dialogue,{childList:true,subtree:true,characterData:true});
+ const intro=$('intro');
+ if(intro){const tag=document.createElement('span');tag.className='case-stamp-v10';tag.textContent='BUILD 1.0 / CASE JOURNAL ONLINE';intro.after(tag)}
+ add('KASUS DIBUKA','Berkas CASE 001-A siap. Mulai dari lokasi kejadian dan catat setiap kontradiksi.');
+})();
+</script>
+
+</body></html>
