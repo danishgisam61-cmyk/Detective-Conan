@@ -144,12 +144,12 @@ function remember(n,t){n.memory.push(t);if(n.memory.length>5)n.memory.shift()}
 function contextualQuestion(q){
  const n=npc[active],isGuard=active==='guard',id=lang==='id';
  const first={
- time:isGuard?'Saya ingat sekitar pukul 01:40. Saya sedang memeriksa kamera lorong.':'Saya sudah meninggalkan gedung sebelum tengah malam. Log akses bisa memeriksa itu.',
+ time:isDimas?'Saya bertugas sampai sekitar pukul 02:00. Jadwal shift saya ada di ruang teknisi.':isGuard?'Saya ingat sekitar pukul 01:40. Saya sedang memeriksa kamera lorong.':'Saya sudah meninggalkan gedung sebelum tengah malam. Log akses bisa memeriksa itu.',
  door:isDimas?'Saya menerima laporan kerusakan, tetapi formulir aslinya harusnya masih ada.':isGuard?'Pintu layanan memang bermasalah. Saya pernah melaporkannya.':'Staf pemeliharaan punya akses ke pintu layanan. Saya tidak memegang kuncinya.',
  floor:isDimas?'Saya tidak memeriksa lantai. Tugas saya hanya area servis.':isGuard?'Saya tidak pernah memastikan lantai tujuh. Saya hanya mendengar suara dari arah lorong.':'Lantai tujuh kosong malam itu. Saya tidak tahu siapa yang berada di sana.'
  };
  const follow={
- time:isGuard?'Kalau alamatnya dimasukkan manual, berarti seseorang sudah tahu lokasi itu sebelum menelepon.':'Waktu saya pulang seharusnya tercatat. Saya tidak bisa mengarang catatan akses.',
+ time:isDimas?'Coba cocokkan jadwal shift dan buku peminjaman kunci. Itu lebih akurat daripada ingatan saya.':isGuard?'Kalau alamatnya dimasukkan manual, berarti seseorang sudah tahu lokasi itu sebelum menelepon.':'Waktu saya pulang seharusnya tercatat. Saya tidak bisa mengarang catatan akses.',
  door:isDimas?'Saya bisa tunjukkan salinan laporan. Nama peminjam kunci cadangan mungkin tercatat.':isGuard?'Saya seharusnya mengecek pintu itu lagi. Saya akan bantu cari laporan kerusakannya.':'Saya menunda perbaikan, tetapi bukan berarti saya menggunakan pintu itu.',
  floor:isDimas?'Saya tidak punya dasar untuk memastikan siapa yang ada di lantai tujuh.':isGuard?'Rekaman itu memang tidak menyebut lantai tujuh secara pasti.':'Saya terlalu cepat menyimpulkan lantai itu kosong. Saya tidak memeriksa setiap ruangan.'
  };
