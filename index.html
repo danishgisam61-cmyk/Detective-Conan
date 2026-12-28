@@ -548,4 +548,79 @@ const footer=document.querySelector('.hero .foot');if(footer){const tag=document
 })();
 </script>
 
+
+<style>
+/* BUILD 1.3 — CASE BOARD VISUAL LAYER */
+#boardVisual{position:relative;min-height:190px;margin:12px 0;padding:14px 10px 10px;background:radial-gradient(ellipse at center,#27313a 0%,#151e27 75%);border:1px solid #4a5964;overflow:hidden}
+#boardVisual:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:18px 18px;pointer-events:none}
+.board-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.board-links line{stroke:#d58b82;stroke-width:2;stroke-dasharray:5 4;filter:drop-shadow(0 0 3px #d58b82)}
+.board-nodes{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:290px;margin:auto}
+.board-node{min-height:66px;border:1px solid #65717a;background:linear-gradient(145deg,#303c45,#1b252d);color:#e7e2d8;padding:8px 6px;text-align:center;font:9px/1.5 ui-monospace,monospace;cursor:pointer;box-shadow:3px 3px 0 #0a1015}
+.board-node .node-icon{display:block;font-size:20px;color:#e9c27b;margin-bottom:2px}
+.board-node.selected{border:2px solid #e9c27b;background:#3b342b;box-shadow:0 0 12px #e9c27b55}
+.board-node:disabled{opacity:.25;cursor:not-allowed;filter:grayscale(1)}
+.board-center{position:relative;z-index:2;width:46px;height:38px;margin:12px auto 0;display:grid;place-items:center;border:1px solid #bd817c;background:#241f25;color:#e9a49c;font:20px Georgia,serif}
+.board-center.active{background:#4a292b;box-shadow:0 0 12px #d58b8255}
+.board-visual-label{position:absolute;right:7px;bottom:5px;color:#71838d;font:7px ui-monospace,monospace;letter-spacing:.12em}
+.board-clues{display:none!important}
+#caseBoard .board-help{margin-bottom:7px}
+#boardResult{border-left-color:#d7a65e}
+@media(max-width:520px){#boardVisual{min-height:176px;padding:10px 6px}.board-nodes{gap:8px;max-width:250px}.board-node{min-height:60px;font-size:8px}.board-node .node-icon{font-size:17px}}
+</style>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const list=$('boardClues'), panel=$('caseBoard');
+ if(!list||!panel)return;
+ const oldRender=list.innerHTML;
+ const defs=[
+  {id:'file',title:'LAPORAN DISPATCHER',icon:'▤'},
+  {id:'phone',title:'REKAMAN TELEPON',icon:'⌁'},
+  {id:'photo',title:'FOTO PINTU LAYANAN',icon:'▣'},
+  {id:'register',title:'BUKU PERAWATAN',icon:'▥'}
+ ];
+ const visual=document.createElement('div');visual.id='boardVisual';
+ visual.innerHTML='<svg class="board-links" id="boardLines" aria-hidden="true"></svg><div class="board-nodes" id="boardNodes"></div><div class="board-center" id="boardCenter">?</div><span class="board-visual-label">EVIDENCE RELATION MAP</span>';
+ list.before(visual);
+ const nodes=$('boardNodes');
+ let selected=[];
+ const discovered=id=>{const b=document.querySelector('[data-clue="'+id+'"]');return !!(b&&b.classList.contains('done'))};
+ function render(){
+  nodes.innerHTML='';
+  defs.forEach(d=>{
+   const b=document.createElement('button');b.type='button';b.className='board-node'+(selected.includes(d.id)?' selected':'');b.disabled=!discovered(d.id);
+   const icon=document.createElement('span');icon.className='node-icon';icon.textContent=d.icon;
+   const label=document.createElement('span');label.textContent=discovered(d.id)?d.title:'BELUM DITEMUKAN';
+   b.append(icon,label);
+   b.addEventListener('click',()=>{
+    if(selected.includes(d.id))selected=selected.filter(x=>x!==d.id);
+    else if(selected.length<2)selected.push(d.id);
+    render();
+   });
+   nodes.appendChild(b);
+  });
+  const center=$('boardCenter');center.classList.toggle('active',selected.length===2);
+  center.textContent=selected.length===2?'↔':'?';
+  const svg=$('boardLines');svg.innerHTML='';
+  if(selected.length===2){
+   const a=nodes.children[defs.findIndex(x=>x.id===selected[0])];
+   const b=nodes.children[defs.findIndex(x=>x.id===selected[1])];
+   const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect(),pr=visual.getBoundingClientRect();
+   const x1=ar.left+ar.width/2-pr.left,y1=ar.top+ar.height-pr.top;
+   const x2=br.left+br.width/2-pr.left,y2=br.top+br.height-pr.top;
+   const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+   line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);svg.appendChild(line);
+  }
+ }
+ const originalToggle=$('caseBoardToggle');
+ originalToggle?.addEventListener('click',()=>setTimeout(render,30));
+ document.querySelectorAll('[data-clue]').forEach(b=>b.addEventListener('click',()=>setTimeout(render,80)));
+ window.addEventListener('resize',()=>{if(panel.classList.contains('open'))render()});
+ render();
+ const tag=document.querySelector('.hero .foot');
+ if(tag&&!tag.textContent.includes('BUILD 1.3')){const span=document.createElement('span');span.textContent='BUILD 1.3 / VISUAL CASE BOARD';tag.appendChild(span)}
+})();
+</script>
+
 </body></html>
