@@ -453,4 +453,99 @@ const footer=document.querySelector('.hero .foot');if(footer){const tag=document
 })();
 </script>
 
+
+<style>
+/* BUILD 1.2 — EVIDENCE CONNECTION BOARD */
+#caseBoardToggle{position:fixed;left:16px;bottom:16px;z-index:30;background:#172b38;color:#e9c27b;border:1px solid #9c8055;padding:12px 14px;font:900 10px ui-monospace,monospace;letter-spacing:.1em;box-shadow:4px 4px 0 #050b11;cursor:pointer}
+#caseBoard{position:fixed;z-index:31;left:16px;bottom:66px;width:min(430px,calc(100vw - 24px));max-height:min(72vh,620px);overflow:auto;background:#101d28;border:2px solid #7893a1;box-shadow:8px 8px 0 #050b11;padding:14px;display:none}
+#caseBoard.open{display:block}
+.board-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #405566;padding-bottom:10px;margin-bottom:10px}
+.board-head strong{color:#7ed4df;font-size:11px;letter-spacing:.12em}
+.board-help{font-size:9px;line-height:1.7;color:#aebfc8}
+.board-clues{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+.board-clue{background:#192c39;border:1px solid #3b5364;padding:10px;text-align:left;font:9px/1.5 ui-monospace,monospace;color:#dce5e9;min-height:55px}
+.board-clue:disabled{opacity:.3}
+.board-clue.selected{border-color:#e9c27b;background:#3a3428;color:#f4dcae}
+.board-action{width:100%;padding:11px;background:#e9c27b;border:1px solid #f6dda7;color:#17232b;font:900 9px ui-monospace,monospace;cursor:pointer}
+.board-action:disabled{opacity:.35;cursor:not-allowed}
+.board-result{margin-top:11px;padding:11px;background:#172936;border-left:3px solid #7ed4df;color:#c5d4dc;font-size:10px;line-height:1.8;min-height:54px}
+.board-foot{margin-top:10px;color:#7f96a4;font-size:8px;line-height:1.6}
+@media(max-width:520px){#caseBoardToggle{left:10px;bottom:10px;padding:11px 10px}#caseBoard{left:8px;bottom:62px;width:calc(100vw - 16px);max-height:62vh}}
+</style>
+<button id="caseBoardToggle" type="button">PAPAN BUKTI / 1.2</button>
+<aside id="caseBoard" aria-label="Papan hubungan bukti">
+ <div class="board-head"><strong>CASE BOARD / 001-A</strong><button class="journal-close" id="boardClose" type="button">TUTUP ✕</button></div>
+ <p class="board-help" id="boardHelp">Pilih dua bukti yang menurutmu saling berhubungan. Papan ini membantu menguji hubungan, bukan menetapkan seseorang sebagai pelaku.</p>
+ <div class="board-clues" id="boardClues"></div>
+ <button class="board-action" id="boardAnalyze" type="button" disabled>UJI HUBUNGAN BUKTI</button>
+ <div class="board-result" id="boardResult">Belum ada hubungan yang diuji.</div>
+ <div class="board-foot" id="boardFoot">Temukan bukti terlebih dahulu di lokasi kejadian. Kesimpulan harus tetap sebanding dengan kekuatan bukti.</div>
+</aside>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const panel=$('caseBoard'), list=$('boardClues'), analyze=$('boardAnalyze');
+ if(!panel||!list||!analyze)return;
+ const defs=[
+  {id:'file',title:'Laporan dispatcher',fact:'Alamat ditulis tangan dan laporan tidak memiliki paraf petugas.'},
+  {id:'phone',title:'Rekaman telepon',fact:'Rekaman meragukan klaim bahwa penelepon berada di lantai tujuh.'},
+  {id:'photo',title:'Foto pintu layanan',fact:'Catatan di balik foto menyebut pintu layanan setelah tengah malam.'},
+  {id:'register',title:'Buku perawatan',fact:'Kunci pintu layanan dilaporkan rusak dan perbaikannya ditunda.'}
+ ];
+ let selected=[];
+ const idLang=()=>document.documentElement.lang!=='en';
+ function discovered(id){const b=document.querySelector('[data-clue="'+id+'"]');return !!(b&&b.classList.contains('done'))}
+ function render(){
+  list.innerHTML='';
+  defs.forEach(d=>{
+   const b=document.createElement('button');b.type='button';b.className='board-clue'+(selected.includes(d.id)?' selected':'');b.disabled=!discovered(d.id);
+   b.textContent=(discovered(d.id)?'✓ ':'🔒 ')+d.title;
+   b.setAttribute('aria-pressed',String(selected.includes(d.id)));
+   b.addEventListener('click',()=>{
+    if(selected.includes(d.id))selected=selected.filter(x=>x!==d.id);
+    else if(selected.length<2)selected.push(d.id);
+    render();
+   });
+   list.appendChild(b);
+  });
+  analyze.disabled=selected.length!==2;
+ }
+ function result(title,body){
+  $('boardResult').innerHTML='';
+  const b=document.createElement('b');b.textContent=title;
+  const p=document.createElement('div');p.textContent=body;
+  $('boardResult').append(b,p);
+ }
+ analyze.addEventListener('click',()=>{
+  if(selected.length!==2)return;
+  const pair=[...selected].sort().join('+');
+  const messages={
+   'phone+photo':['Arah penyelidikan yang masuk akal','Rekaman membuat lokasi lantai tujuh belum pasti. Catatan pada foto memberi kemungkinan akses melalui pintu layanan. Ini petunjuk jalur, bukan bukti siapa yang menggunakannya.'],
+   'photo+register':['Hubungan akses gedung','Catatan foto menyebut pintu layanan, sementara buku perawatan menyatakan kuncinya bermasalah. Keduanya mendukung pemeriksaan akses pintu, tetapi belum membuktikan siapa yang masuk.'],
+   'file+register':['Dua catatan administrasi','Laporan dispatcher tidak memiliki paraf, sedangkan buku perawatan mencatat perbaikan tertunda. Periksa prosedur pencatatan dan siapa yang bertanggung jawab atas tindak lanjutnya.'],
+   'file+phone':['Periksa konsistensi laporan','Alamat pada laporan perlu diverifikasi karena rekaman tidak memastikan lokasi penelepon. Jangan menganggap alamat laporan sebagai lokasi yang sudah terbukti.'],
+   'file+photo':['Petunjuk waktu dan lokasi','Laporan menyebut alamat tertentu, sementara foto memuat catatan tentang pintu layanan setelah tengah malam. Cocokkan waktu panggilan dengan catatan akses.'],
+   'phone+register':['Dua sumber belum cukup untuk identifikasi','Rekaman tidak memastikan lantai, dan buku perawatan mencatat masalah kunci. Keduanya membuka pertanyaan tentang jalur masuk, bukan identitas orang.']
+  };
+  const m=messages[pair]||['Hubungan belum kuat','Belum ada hubungan langsung yang cukup untuk membuat kesimpulan. Cari bukti tambahan atau keterangan yang dapat diverifikasi.'];
+  result(m[0],m[1]);
+  if($('journalEntries')){
+   const entry=document.createElement('article');entry.className='journal-entry';
+   const time=document.createElement('time');time.textContent='ANALISIS PAPAN BUKTI';
+   const strong=document.createElement('b');strong.textContent=m[0]+': ';
+   entry.append(time,strong,document.createTextNode(m[1]));$('journalEntries').prepend(entry);
+   if($('journalCount'))$('journalCount').textContent=String($('journalEntries').children.length);
+  }
+ });
+ $('caseBoardToggle').addEventListener('click',()=>{panel.classList.toggle('open');render()});
+ $('boardClose').addEventListener('click',()=>panel.classList.remove('open'));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.classList.remove('open')});
+ document.querySelectorAll('[data-clue]').forEach(b=>b.addEventListener('click',()=>setTimeout(render,50)));
+ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTimeout(render,50)));
+ render();
+ const tag=document.querySelector('.hero .foot');
+ if(tag){const span=document.createElement('span');span.textContent='BUILD 1.2 / EVIDENCE BOARD';tag.appendChild(span)}
+})();
+</script>
+
 </body></html>
