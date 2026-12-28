@@ -502,6 +502,8 @@ const footer=document.querySelector('.hero .foot');if(footer){const tag=document
    b.textContent=(discovered(d.id)?'✓ ':'🔒 ')+d.title;
    b.setAttribute('aria-pressed',String(selected.includes(d.id)));
    b.addEventListener('click',()=>{
+    const hidden=list.children[defs.findIndex(x=>x.id===d.id)];
+    if(hidden&&!hidden.disabled)hidden.click();
     if(selected.includes(d.id))selected=selected.filter(x=>x!==d.id);
     else if(selected.length<2)selected.push(d.id);
     render();
